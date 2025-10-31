@@ -1,0 +1,264 @@
+
+2025-10-27 21:00:02,285 - INFO - ======================================================================
+2025-10-27 21:00:02,285 - INFO - 🚀 ENHANCED INTRADAY TRADING BOT INITIALIZED
+2025-10-27 21:00:02,286 - INFO - ======================================================================
+2025-10-27 21:00:02,286 - INFO - Starting Equity: $104,639.39
+2025-10-27 21:00:02,286 - INFO - Watchlist: SPY, QQQ, AAPL, MSFT, NVDA, TSLA, AMD, META
+2025-10-27 21:00:02,286 - INFO - Market Time: 2025-10-27 15:00:02 EDT
+2025-10-27 21:00:02,286 - INFO - Your Local Time: 2025-10-27 21:00:02 IST
+2025-10-27 21:00:02,286 - INFO - 
+2025-10-27 21:00:02,286 - INFO - ✅ IMPLEMENTED FEATURES:
+2025-10-27 21:00:02,286 - INFO -    • True VWAP calculation
+2025-10-27 21:00:02,286 - INFO -    • 9 EMA and 20 EMA indicators
+2025-10-27 21:00:02,286 - INFO -    • Opening Range Breakout (ORB)
+2025-10-27 21:00:02,286 - INFO -    • VWAP Mean Reversion
+2025-10-27 21:00:02,286 - INFO -    • Momentum Continuation with EMA
+2025-10-27 21:00:02,286 - INFO -    • Failed Breakout (Fakeout) detection
+2025-10-27 21:00:02,286 - INFO -    • Relative Strength vs SPY
+2025-10-27 21:00:02,286 - INFO -    • Trailing stops on winners
+2025-10-27 21:00:02,286 - INFO -    • Risk management: 1% per trade, 2% daily max
+2025-10-27 21:00:02,286 - INFO - ======================================================================
+2025-10-27 21:00:02,428 - INFO - 📊 Initializing daily data...
+2025-10-27 21:00:02,851 - INFO -    SPY: Open=$684.15
+2025-10-27 21:00:03,205 - INFO -    QQQ: Open=$627.59
+2025-10-27 21:00:03,547 - INFO -    AAPL: Open=$266.21
+2025-10-27 21:00:03,886 - INFO -    MSFT: Open=$533.51
+2025-10-27 21:00:04,229 - INFO -    NVDA: Open=$190.77
+2025-10-27 21:00:04,577 - INFO -    TSLA: Open=$455.19
+2025-10-27 21:00:04,914 - INFO -    AMD: Open=$256.58
+2025-10-27 21:00:05,257 - INFO -    META: Open=$751.10
+2025-10-27 21:00:05,461 - INFO - 📈 Building initial VWAP/EMA history (30 seconds)...
+2025-10-27 21:00:32,822 - INFO - 
+======================================================================
+2025-10-27 21:00:32,823 - INFO - ✅ MARKET OPEN - Trading Active (15:00:32 ET (Local: 21:00:32))
+2025-10-27 21:00:32,823 - INFO - ======================================================================
+
+2025-10-27 21:00:33,106 - INFO - 
+======================================================================
+2025-10-27 21:00:33,106 - INFO - 📡 SCAN #1 | 15:00:33 ET (Local: 21:00:33) | AFTERNOON SESSION
+2025-10-27 21:00:37,803 - INFO -    No setups detected
+2025-10-27 21:00:37,803 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:01:38,085 - INFO - 
+======================================================================
+2025-10-27 21:01:38,086 - INFO - 📡 SCAN #2 | 15:01:38 ET (Local: 21:01:38) | AFTERNOON SESSION
+2025-10-27 21:01:42,956 - INFO -    No setups detected
+2025-10-27 21:01:42,956 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:02:43,326 - INFO - 
+======================================================================
+2025-10-27 21:02:43,326 - INFO - 📡 SCAN #3 | 15:02:43 ET (Local: 21:02:43) | AFTERNOON SESSION
+2025-10-27 21:02:48,558 - INFO -    No setups detected
+2025-10-27 21:02:48,559 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:03:48,866 - INFO - 
+======================================================================
+2025-10-27 21:03:48,867 - INFO - 📡 SCAN #4 | 15:03:48 ET (Local: 21:03:48) | AFTERNOON SESSION
+2025-10-27 21:03:55,209 - INFO - 🎯 Found 1 setup(s):
+2025-10-27 21:03:55,209 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:03:55,950 - INFO -       ✅ META: 444 shares ($333,551, risk-based)
+2025-10-27 21:03:55,950 - INFO - ✅ EXECUTING: MOMENTUM_LONG
+2025-10-27 21:03:55,950 - INFO -    META BUY 444 @ $751.24
+2025-10-27 21:03:55,950 - INFO -    Stop: $748.89 | Target: $763.18
+2025-10-27 21:03:55,950 - INFO -    EMA Pullback Long | 9EMA: $751.16 | RS: 1.66
+2025-10-27 21:04:01,257 - INFO -    ✓ Filled: 444 @ $751.41
+2025-10-27 21:04:01,408 - INFO -    ✓ Take profit: 222 shares @ $763.18
+2025-10-27 21:04:01,561 - INFO -    ✓ Stop loss: 222 shares @ $748.89
+2025-10-27 21:04:01,561 - INFO -    ✓ Bracket orders complete (50% target, 50% trailing)
+2025-10-27 21:04:01,561 - INFO -    🎉 Trade #1 completed!
+2025-10-27 21:04:06,566 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:05:06,865 - INFO - 
+======================================================================
+2025-10-27 21:05:06,865 - INFO - 📡 SCAN #5 | 15:05:06 ET (Local: 21:05:06) | AFTERNOON SESSION
+2025-10-27 21:05:07,010 - INFO - 📊 Managing 1 position(s):
+2025-10-27 21:05:07,157 - INFO -    📊 META: LONG 444 @ $751.41 | Now: $751.36 | P&L: -0.01%
+2025-10-27 21:05:13,078 - INFO - 🎯 Found 2 setup(s):
+2025-10-27 21:05:13,079 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:05:13,828 - INFO -       ✅ AAPL: 281 shares ($74,856, buying power)
+2025-10-27 21:05:13,828 - INFO - ✅ EXECUTING: MOMENTUM_LONG
+2025-10-27 21:05:13,828 - INFO -    AAPL BUY 281 @ $266.39
+2025-10-27 21:05:13,828 - INFO -    Stop: $265.40 | Target: $269.70
+2025-10-27 21:05:13,828 - INFO -    EMA Pullback Long | 9EMA: $266.20 | RS: 1.34
+2025-10-27 21:05:19,132 - INFO -    ✓ Filled: 281 @ $266.41
+2025-10-27 21:05:19,284 - INFO -    ✓ Take profit: 140 shares @ $269.70
+2025-10-27 21:05:19,435 - INFO -    ✓ Stop loss: 141 shares @ $265.40
+2025-10-27 21:05:19,435 - INFO -    ✓ Bracket orders complete (50% target, 50% trailing)
+2025-10-27 21:05:19,435 - INFO -    🎉 Trade #2 completed!
+2025-10-27 21:05:24,439 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:05:29,895 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:06:30,217 - INFO - 
+======================================================================
+2025-10-27 21:06:30,220 - INFO - 📡 SCAN #6 | 15:06:30 ET (Local: 21:06:30) | AFTERNOON SESSION
+2025-10-27 21:06:30,372 - INFO - 📊 Managing 2 position(s):
+2025-10-27 21:06:30,517 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.49 | P&L: +0.03%
+2025-10-27 21:06:30,517 - INFO -    📊 META: LONG 444 @ $751.41 | Now: $751.03 | P&L: -0.05%
+2025-10-27 21:06:36,781 - INFO - 🎯 Found 2 setup(s):
+2025-10-27 21:06:36,781 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:06:42,235 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:06:47,682 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:07:47,969 - INFO - 
+======================================================================
+2025-10-27 21:07:47,969 - INFO - 📡 SCAN #7 | 15:07:47 ET (Local: 21:07:47) | AFTERNOON SESSION
+2025-10-27 21:07:48,106 - INFO - 📊 Managing 2 position(s):
+2025-10-27 21:07:48,247 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.48 | P&L: +0.03%
+2025-10-27 21:07:48,247 - INFO -    📊 META: LONG 444 @ $751.41 | Now: $751.21 | P&L: -0.03%
+2025-10-27 21:07:54,519 - INFO - 🎯 Found 1 setup(s):
+2025-10-27 21:07:54,520 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:08:00,011 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:09:00,300 - INFO - 
+======================================================================
+2025-10-27 21:09:00,300 - INFO - 📡 SCAN #8 | 15:09:00 ET (Local: 21:09:00) | AFTERNOON SESSION
+2025-10-27 21:09:00,441 - INFO - 📊 Managing 1 position(s):
+2025-10-27 21:09:00,582 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.60 | P&L: +0.07%
+2025-10-27 21:09:06,506 - INFO - 🎯 Found 2 setup(s):
+2025-10-27 21:09:06,506 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:09:11,977 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:09:12,678 - INFO -       ✅ META: 400 shares ($300,624, risk-based)
+2025-10-27 21:09:12,679 - INFO - ✅ EXECUTING: MOMENTUM_LONG
+2025-10-27 21:09:12,679 - INFO -    META BUY 400 @ $751.56
+2025-10-27 21:09:12,679 - INFO -    Stop: $748.95 | Target: $763.18
+2025-10-27 21:09:12,679 - INFO -    EMA Pullback Long | 9EMA: $751.24 | RS: 1.68
+2025-10-27 21:09:17,967 - INFO -    ✓ Filled: 400 @ $751.57
+2025-10-27 21:09:18,114 - INFO -    ✓ Take profit: 200 shares @ $763.18
+2025-10-27 21:09:18,256 - INFO -    ✓ Stop loss: 200 shares @ $748.95
+2025-10-27 21:09:18,256 - INFO -    ✓ Bracket orders complete (50% target, 50% trailing)
+2025-10-27 21:09:18,256 - INFO -    🎉 Trade #3 completed!
+2025-10-27 21:09:23,259 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:10:23,545 - INFO - 
+======================================================================
+2025-10-27 21:10:23,546 - INFO - 📡 SCAN #9 | 15:10:23 ET (Local: 21:10:23) | AFTERNOON SESSION
+2025-10-27 21:10:23,686 - INFO - 📊 Managing 2 position(s):
+2025-10-27 21:10:23,824 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.67 | P&L: +0.10%
+2025-10-27 21:10:23,825 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $751.50 | P&L: -0.01%
+2025-10-27 21:10:29,487 - INFO - 🎯 Found 4 setup(s):
+2025-10-27 21:10:29,487 - INFO -    • MOMENTUM_LONG on QQQ
+2025-10-27 21:10:30,186 - INFO -       ✅ QQQ: 510 shares ($320,033, buying power)
+2025-10-27 21:10:30,186 - INFO - ✅ EXECUTING: MOMENTUM_LONG
+2025-10-27 21:10:30,186 - INFO -    QQQ BUY 510 @ $627.51
+2025-10-27 21:10:30,186 - INFO -    Stop: $625.55 | Target: $633.95
+2025-10-27 21:10:30,186 - INFO -    EMA Pullback Long | 9EMA: $627.46 | RS: 1.62
+2025-10-27 21:10:35,468 - INFO -    ✓ Filled: 510 @ $627.55
+2025-10-27 21:10:35,607 - INFO -    ✓ Take profit: 255 shares @ $633.95
+2025-10-27 21:10:35,749 - INFO -    ✓ Stop loss: 255 shares @ $625.55
+2025-10-27 21:10:35,749 - INFO -    ✓ Bracket orders complete (50% target, 50% trailing)
+2025-10-27 21:10:35,749 - INFO -    🎉 Trade #4 completed!
+2025-10-27 21:10:40,753 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:10:46,177 - INFO -    • MOMENTUM_LONG on TSLA
+2025-10-27 21:10:46,877 - INFO -       ✅ TSLA: 35 shares ($15,956, buying power)
+2025-10-27 21:10:46,877 - INFO - ✅ EXECUTING: MOMENTUM_LONG
+2025-10-27 21:10:46,877 - INFO -    TSLA BUY 35 @ $455.89
+2025-10-27 21:10:46,877 - INFO -    Stop: $453.49 | Target: $464.72
+2025-10-27 21:10:46,877 - INFO -    EMA Pullback Long | 9EMA: $455.05 | RS: 4.86
+2025-10-27 21:10:52,168 - INFO -    ✓ Filled: 35 @ $456.19
+2025-10-27 21:10:52,311 - INFO -    ✓ Take profit: 17 shares @ $464.72
+2025-10-27 21:10:52,454 - INFO -    ✓ Stop loss: 18 shares @ $453.49
+2025-10-27 21:10:52,455 - INFO -    ✓ Bracket orders complete (50% target, 50% trailing)
+2025-10-27 21:10:52,455 - INFO -    🎉 Trade #5 completed!
+2025-10-27 21:10:57,455 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:11:02,882 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:12:03,174 - INFO - 
+======================================================================
+2025-10-27 21:12:03,176 - INFO - 📡 SCAN #10 | 15:12:03 ET (Local: 21:12:03) | AFTERNOON SESSION
+2025-10-27 21:12:03,316 - INFO - 📊 Managing 3 position(s):
+2025-10-27 21:12:03,454 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.67 | P&L: +0.10%
+2025-10-27 21:12:03,454 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $751.28 | P&L: -0.04%
+2025-10-27 21:12:03,454 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.48 | P&L: -0.00%
+2025-10-27 21:12:09,066 - INFO - 🎯 Found 4 setup(s):
+2025-10-27 21:12:09,067 - INFO -    • MOMENTUM_LONG on QQQ
+2025-10-27 21:12:14,484 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:12:19,918 - INFO -    • MOMENTUM_LONG on TSLA
+2025-10-27 21:12:20,617 - INFO -       ✅ TSLA: 458 shares ($208,889, risk-based)
+2025-10-27 21:12:20,618 - INFO - ✅ EXECUTING: MOMENTUM_LONG
+2025-10-27 21:12:20,618 - INFO -    TSLA BUY 458 @ $456.09
+2025-10-27 21:12:20,618 - INFO -    Stop: $453.81 | Target: $464.72
+2025-10-27 21:12:20,618 - INFO -    EMA Pullback Long | 9EMA: $455.57 | RS: 4.92
+2025-10-27 21:12:25,902 - INFO -    ✓ Filled: 458 @ $456.00
+2025-10-27 21:12:26,046 - INFO -    ✓ Take profit: 229 shares @ $464.72
+2025-10-27 21:12:26,188 - INFO -    ✓ Stop loss: 229 shares @ $453.81
+2025-10-27 21:12:26,188 - INFO -    ✓ Bracket orders complete (50% target, 50% trailing)
+2025-10-27 21:12:26,188 - INFO -    🎉 Trade #6 completed!
+2025-10-27 21:12:31,189 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:12:36,616 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:13:36,917 - INFO - 
+======================================================================
+2025-10-27 21:13:36,920 - INFO - 📡 SCAN #11 | 15:13:36 ET (Local: 21:13:36) | AFTERNOON SESSION
+2025-10-27 21:13:37,064 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:13:37,276 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.58 | P&L: +0.06%
+2025-10-27 21:13:37,276 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $750.40 | P&L: -0.15%
+2025-10-27 21:13:37,276 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.37 | P&L: -0.02%
+2025-10-27 21:13:37,276 - INFO -    📊 TSLA: LONG 458 @ $456.00 | Now: $455.11 | P&L: -0.20%
+2025-10-27 21:13:43,592 - INFO - 🎯 Found 4 setup(s):
+2025-10-27 21:13:43,593 - INFO -    • MOMENTUM_LONG on QQQ
+2025-10-27 21:13:49,092 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:13:54,521 - INFO -    • MOMENTUM_LONG on TSLA
+2025-10-27 21:14:00,000 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:14:05,492 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:15:05,793 - INFO - 
+======================================================================
+2025-10-27 21:15:05,794 - INFO - 📡 SCAN #12 | 15:15:05 ET (Local: 21:15:05) | AFTERNOON SESSION
+2025-10-27 21:15:05,938 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:15:06,080 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.62 | P&L: +0.08%
+2025-10-27 21:15:06,080 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $750.62 | P&L: -0.13%
+2025-10-27 21:15:06,080 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.32 | P&L: -0.03%
+2025-10-27 21:15:06,081 - INFO -    📊 TSLA: LONG 458 @ $456.00 | Now: $454.29 | P&L: -0.38%
+2025-10-27 21:15:13,387 - INFO - 🎯 Found 2 setup(s):
+2025-10-27 21:15:13,387 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:15:18,896 - INFO -    • MOMENTUM_LONG on TSLA
+2025-10-27 21:15:24,385 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:16:24,725 - INFO - 
+======================================================================
+2025-10-27 21:16:24,726 - INFO - 📡 SCAN #13 | 15:16:24 ET (Local: 21:16:24) | AFTERNOON SESSION
+2025-10-27 21:16:24,919 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:16:25,110 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.77 | P&L: +0.14%
+2025-10-27 21:16:25,110 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $750.64 | P&L: -0.12%
+2025-10-27 21:16:25,110 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.22 | P&L: -0.04%
+2025-10-27 21:16:25,110 - INFO -    📊 TSLA: LONG 229 @ $456.00 | Now: $451.77 | P&L: -0.93%
+2025-10-27 21:16:32,745 - INFO - 🎯 Found 1 setup(s):
+2025-10-27 21:16:32,745 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:16:38,309 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:17:38,605 - INFO - 
+======================================================================
+2025-10-27 21:17:38,607 - INFO - 📡 SCAN #14 | 15:17:38 ET (Local: 21:17:38) | AFTERNOON SESSION
+2025-10-27 21:17:38,745 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:17:38,901 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.89 | P&L: +0.18%
+2025-10-27 21:17:38,901 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $750.62 | P&L: -0.13%
+2025-10-27 21:17:38,901 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.20 | P&L: -0.05%
+2025-10-27 21:17:38,901 - INFO -    📊 TSLA: LONG 229 @ $456.00 | Now: $450.91 | P&L: -1.12%
+2025-10-27 21:17:46,204 - INFO - 🎯 Found 1 setup(s):
+2025-10-27 21:17:46,204 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:17:51,771 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:18:52,052 - INFO - 
+======================================================================
+2025-10-27 21:18:52,052 - INFO - 📡 SCAN #15 | 15:18:52 ET (Local: 21:18:52) | AFTERNOON SESSION
+2025-10-27 21:18:52,189 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:18:52,327 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $266.94 | P&L: +0.20%
+2025-10-27 21:18:52,327 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $750.90 | P&L: -0.09%
+2025-10-27 21:18:52,327 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.14 | P&L: -0.06%
+2025-10-27 21:18:52,327 - INFO -    📊 TSLA: LONG 229 @ $456.00 | Now: $450.72 | P&L: -1.16%
+2025-10-27 21:18:58,660 - INFO - 🎯 Found 1 setup(s):
+2025-10-27 21:18:58,660 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:19:04,079 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:20:04,370 - INFO - 
+======================================================================
+2025-10-27 21:20:04,372 - INFO - 📡 SCAN #16 | 15:20:04 ET (Local: 21:20:04) | AFTERNOON SESSION
+2025-10-27 21:20:04,514 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:20:04,653 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $267.27 | P&L: +0.32%
+2025-10-27 21:20:04,653 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $751.04 | P&L: -0.07%
+2025-10-27 21:20:04,653 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.26 | P&L: -0.04%
+2025-10-27 21:20:04,653 - INFO -    📊 TSLA: LONG 229 @ $456.00 | Now: $450.56 | P&L: -1.19%
+2025-10-27 21:20:11,224 - INFO - 🎯 Found 1 setup(s):
+2025-10-27 21:20:11,225 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:20:16,648 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:21:16,821 - WARNING - 🛑 Daily loss limit reached: 2.00%
+2025-10-27 21:22:17,118 - INFO - 
+======================================================================
+2025-10-27 21:22:17,119 - INFO - 📡 SCAN #17 | 15:22:17 ET (Local: 21:22:17) | AFTERNOON SESSION
+2025-10-27 21:22:17,261 - INFO - 📊 Managing 4 position(s):
+2025-10-27 21:22:17,402 - INFO -    📊 AAPL: LONG 281 @ $266.41 | Now: $267.22 | P&L: +0.30%
+2025-10-27 21:22:17,402 - INFO -    📊 META: LONG 1 @ $751.56 | Now: $751.23 | P&L: -0.04%
+2025-10-27 21:22:17,403 - INFO -    📊 QQQ: LONG 1 @ $627.49 | Now: $627.14 | P&L: -0.05%
+2025-10-27 21:22:17,403 - INFO -    📊 TSLA: LONG 229 @ $456.00 | Now: $448.83 | P&L: -1.57%
+2025-10-27 21:22:24,205 - INFO - 🎯 Found 2 setup(s):
+2025-10-27 21:22:24,205 - INFO -    • MOMENTUM_LONG on AAPL
+2025-10-27 21:22:24,347 - WARNING - 🛑 Daily loss limit reached: 2.01%
+2025-10-27 21:22:24,347 - INFO -    • MOMENTUM_LONG on META
+2025-10-27 21:22:24,490 - WARNING - 🛑 Daily loss limit reached: 2.01%
+2025-10-27 21:22:24,490 - INFO -    ⏭️  Next scan in 60s
+2025-10-27 21:23:24,777 - INFO - 
