@@ -1,0 +1,30 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: FastAPI",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "python_mcp_server:app",
+                "--reload"
+            ],
+            "cwd": "${workspaceFolder}/server",
+            "jinja": true,
+            "python": "/Users/admin/Library/Caches/pypoetry/virtualenvs/mcp-server-n-F3plfz-py3.12/bin/python"
+        },
+        {
+            "name": "Python Debugger: MCP Server Script",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/server/python_mcp_server.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "python": "/Users/admin/Library/Caches/pypoetry/virtualenvs/mcp-server-n-F3plfz-py3.12/bin/python"
+        }
+    ]
+}

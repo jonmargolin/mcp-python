@@ -6,12 +6,13 @@ Provides a simple 'hello' tool that greets users by name
 from pathlib import Path
 import json
 import re
+import subprocess
 import yfinance as yf
 from datetime import datetime, timedelta
 import pytz
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
-# Initialize FastMCP server
+# Initialize MCP server
 mcp = FastMCP("MCP Demo Server")
 
 # Get the logs directory path (relative to the server script)
@@ -60,6 +61,33 @@ def get_server_info() -> dict:
         "version": "1.0.0",
         "description": "A simple MCP server with greeting and math tools"
     }
+
+
+@mcp.tool()
+def start_backtest() -> str:
+    """
+    Starts the backtest script located in the backtest folder.
+
+    Returns:
+        A message indicating if the backtest was started successfully or an error message.
+    """
+    try:
+        # Construct the full path to the backtest script
+        backtest_script_path = Path(__file__).parent.parent / "backtest" / "back_test.py"
+
+        # Security check: ensure the script exists
+        if not backtest_script_path.exists():
+            return "Error: backtest/back_test.py not found."
+
+        # Run the backtest script in a separate process
+        # We use Popen to run it in the background so it doesn't block the server
+        subprocess.Popen(["python", str(backtest_script_path)])
+
+        return "Backtest started successfully. You can check the output in 'backtest.log'."
+
+    except Exception as e:
+        return f"Error starting backtest: {str(e)}"
+
 
 
 @mcp.tool()
@@ -301,7 +329,7 @@ def validate_backtest_decisions() -> str:
 
         # Extract final metrics
         final_value_match = re.search(r'Final Portfolio Value:\s+\$([\d,]+\.[\d]+)', backtest_content)
-        net_profit_match = re.search(r'Net Profit:\s+\$([\d.]+)\s+\(([\d.]+)%\)', backtest_content)
+        net_profit_match = re.search(r'Net Profit:\s+\$([\d.]+)\s+\(([\d.]+)\%\)', backtest_content)
         total_trades_match = re.search(r'Total Trades.*:\s+(\d+)', backtest_content)
 
         backtest_metrics = {
@@ -500,7 +528,7 @@ def get_stock_data(symbol: str, period: str = "1mo", interval: str = "1d") -> st
         return json.dumps(error_result, indent=2)
 
 
+
+
 if __name__ == "__main__":
-    # Run the server with stdio transport
-    # This will be called by the client via subprocess
-    mcp.run()
+    mcp.run(transport="http", port=8000)

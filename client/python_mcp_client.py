@@ -1,116 +1,60 @@
 """
 Python MCP Client
-Connects to the MCP Server via Stdio transport and processes user queries
+Connects to the MCP Server via HTTP and processes user queries
 Uses Ollama LLM to intelligently select and call tools
 """
+
 
 import asyncio
 import json
 import re
-from typing import Optional
+from typing import Optional, Any
 from pathlib import Path
-
 import httpx
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
-from mcp.types import TextContent
+from fastmcp import Client
+from fastapi import FastAPI, Request
+import uvicorn
+from pydantic import BaseModel
 
 
 # Configuration
-OLLAMA_API_URL = "http://localhost:11434/api/chat"
+OLLAMA_API_URL = "http://localhost:11434/api/generate"
 OLLAMA_MODEL = "llama3.2"
+MCP_SERVER_URL = "http://localhost:8000"
 
 
-async def run_client(server_script_path: str):
-    """
-    Run the MCP client with proper async context management
+app = FastAPI()
+client: Client
 
-    Args:
-        server_script_path: Path to the server Python script
-    """
-    # Get the server directory to run poetry from there
-    server_dir = str(Path(server_script_path).parent)
-
-    # Configure server parameters for stdio transport
-    # Run poetry from the server directory so it uses the server's environment
-    server_params = StdioServerParameters(
-        command="bash",
-        args=["-c", f"cd {server_dir} && poetry run python {server_script_path}"],
-        env=None
-    )
-
-    print(f"Connecting to MCP server at {server_script_path}...")
-
-    # Use async context managers properly
-    async with stdio_client(server_params) as (read, write):
-        async with ClientSession(read, write) as session:
-            # Initialize the session
-            await session.initialize()
-
-            print("Connected successfully!")
-
-            # Fetch available tools
-            tools_list = await session.list_tools()
-            tools = tools_list.tools
-            print(f"Available tools: {[tool.name for tool in tools]}")
-
-            # Interactive loop
-            await interactive_loop(session, tools)
+@app.on_event("startup")
+async def startup_event():
+    global client
+    client = Client(f"{MCP_SERVER_URL}/mcp")
+    await client.__aenter__()
+    # Pre-fetch tools on startup to build the system prompt
+    app.state.tools = await client.list_tools()
+    app.state.system_prompt = build_system_prompt(app.state.tools)
 
 
-async def interactive_loop(session: ClientSession, tools: list):
-    """
-    Interactive loop for processing user queries
-
-    Args:
-        session: Active MCP client session
-        tools: List of available tools
-    """
-    print("\n" + "=" * 60)
-    print("Connection successful! You can now send queries.")
-    print("Type 'tools' to list available tools")
-    print("Type 'exit' or 'quit' to exit")
-    print("=" * 60)
-
-    try:
-        while True:
-            print()
-            query = input("Query> ").strip()
-
-            if not query:
-                continue
-
-            if query.lower() in ["exit", "quit", "q"]:
-                print("Goodbye!")
-                break
-
-            if query.lower() == "tools":
-                await list_tools(tools)
-                continue
-
-            # Process the query using LLM
-            response = await process_query_with_llm(session, tools, query)
-            if response:
-                print(f"\nResponse: {response}")
-
-    except KeyboardInterrupt:
-        print("\n\nGoodbye!")
-    except Exception as e:
-        print(f"\nError: {e}")
+@app.on_event("shutdown")
+async def shutdown_event():
+    await client.__aexit__(None, None, None)
 
 
-async def list_tools(tools: list):
-    """
-    Display available tools
+@app.post("/query")
+async def run_query(request: Request):
+    data = await request.json()
+    query = data.get("query")
+    if not query:
+        return {"error": "query field is required"}
+    print(f"Query: {query}")
+    response = await process_query_with_llm(client, app.state.tools, query)
+    return {"response": response}
 
-    Args:
-        tools: List of tool information
-    """
-    print("\nAvailable Tools:")
-    for tool in tools:
-        print(f"\n  - {tool.name}: {tool.description}")
-        if hasattr(tool, 'inputSchema'):
-            print(f"    Schema: {tool.inputSchema}")
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 
 def build_system_prompt(tools: list) -> str:
@@ -126,11 +70,8 @@ def build_system_prompt(tools: list) -> str:
     tool_descriptions = []
 
     for tool in tools:
-        # Get the properties and required fields
         properties = tool.inputSchema.get('properties', {})
         required = tool.inputSchema.get('required', [])
-
-        # Build argument description with types
         arg_desc = []
         example_args = {}
 
@@ -138,10 +79,7 @@ def build_system_prompt(tools: list) -> str:
             prop_type = prop_info.get('type', 'string')
             prop_description = prop_info.get('description', '')
             is_required = prop_name in required
-
             arg_desc.append(f"    - {prop_name} ({prop_type}){' [required]' if is_required else ''}: {prop_description}")
-
-            # Create example value based on type
             if prop_type == 'string':
                 example_args[prop_name] = "example_value"
             elif prop_type == 'integer':
@@ -154,7 +92,6 @@ def build_system_prompt(tools: list) -> str:
                 example_args[prop_name] = "value"
 
         args_text = "\n".join(arg_desc) if arg_desc else "    (no arguments)"
-
         tool_desc = f"""
 Tool: {tool.name}
 Description: {tool.description}
@@ -197,7 +134,6 @@ Do not explain anything. Do not write anything else. Only return valid JSON when
 
 If the user query does NOT require a tool (like greetings, general questions), respond normally in plain text.
 """
-
     return system_prompt
 
 
@@ -213,33 +149,32 @@ async def query_llm(query: str, tools: list) -> str:
         LLM response as string
     """
     system_prompt = build_system_prompt(tools)
-
-    messages = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": query}
-    ]
-
     payload = {
         "model": OLLAMA_MODEL,
-        "messages": messages,
-        "stream": False
+        "system": system_prompt,
+        "prompt": query,
+        "stream": True
     }
-
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(OLLAMA_API_URL, json=payload)
-            response.raise_for_status()
-            data = response.json()
-
-            # Extract the message content from Ollama response
-            if "message" in data and "content" in data["message"]:
-                return data["message"]["content"]
-            else:
-                return "Error: Unexpected response format from LLM"
-
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            async with client.stream("POST", OLLAMA_API_URL, json=payload) as response:
+                response.raise_for_status()
+                full_response = ""
+                async for line in response.aiter_lines():
+                    if line:
+                        try:
+                            data = json.loads(line)
+                            if "response" in data:
+                                full_response += data["response"]
+                        except json.JSONDecodeError:
+                            # Ignore lines that are not valid JSON
+                            pass
+                return full_response
     except httpx.ConnectError:
         return "Error: Cannot connect to Ollama. Make sure Ollama is running at http://localhost:11434"
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return f"Error querying LLM: {str(e)}"
 
 
@@ -253,27 +188,22 @@ def parse_tool_call(llm_response: str) -> Optional[dict]:
     Returns:
         Dictionary with 'tool' and 'arguments' or None if no tool call
     """
-    # Look for JSON block inside triple backticks (with or without 'json' marker)
-    # Handles both ```json {...} ``` and ``` {...} ```
     patterns = [
-        r'```json\s*(\{.*?\})\s*```',  # With json marker
-        r'```\s*(\{.*?\})\s*```',       # Without json marker
+        r'```json\s*({.*?})\s*```',
+        r'```\s*({.*?})\s*```',
     ]
-
     for pattern in patterns:
         match = re.search(pattern, llm_response, re.DOTALL)
         if match:
             try:
                 json_str = match.group(1)
                 tool_call = json.loads(json_str)
-
                 if "tool" in tool_call and "arguments" in tool_call:
                     return tool_call
             except json.JSONDecodeError as e:
                 print(f"Failed to parse JSON: {e}")
                 print(f"JSON string was: {json_str[:200]}...")
                 continue
-
     return None
 
 
@@ -288,19 +218,11 @@ def extract_stock_symbols(log_content: str) -> list:
         List of unique stock symbols found in the log
     """
     import re
-
-    # Common stock symbols pattern (2-5 uppercase letters)
-    # Look for common stock symbols mentioned in logs
     common_symbols = ['SPY', 'QQQ', 'AAPL', 'MSFT', 'NVDA', 'TSLA', 'AMD', 'META', 'GOOGL', 'AMZN']
-
     found_symbols = set()
-
-    # First check for common symbols
     for symbol in common_symbols:
         if symbol in log_content:
             found_symbols.add(symbol)
-
-    # Also look for "Watchlist:" pattern
     watchlist_pattern = r'Watchlist:\s*([A-Z,\s]+)'
     watchlist_match = re.search(watchlist_pattern, log_content)
     if watchlist_match:
@@ -309,45 +231,36 @@ def extract_stock_symbols(log_content: str) -> list:
             symbol = symbol.strip()
             if symbol:
                 found_symbols.add(symbol)
-
-    # Look for position/trade patterns like "BUY AAPL" or "SELL TSLA"
     trade_pattern = r'\b(?:BUY|SELL|BOUGHT|SOLD|POSITION)\s+([A-Z]{2,5})\b'
     for match in re.finditer(trade_pattern, log_content):
         found_symbols.add(match.group(1))
-
     return list(found_symbols)
 
 
-async def fetch_stock_data_for_symbols(session: ClientSession, symbols: list) -> dict:
+async def fetch_stock_data_for_symbols(client: Client, symbols: list) -> dict:
     """
     Fetch current stock data for a list of symbols (intraday focus)
 
     Args:
-        session: Active MCP client session
+        client: Active MCP client session
         symbols: List of stock ticker symbols
 
     Returns:
         Dictionary mapping symbols to their stock data
     """
     stock_data = {}
-
     print(f"Fetching current intraday market data for {len(symbols)} symbols...")
-
     for symbol in symbols:
         try:
-            # Get intraday data: last 1 day with 5-minute intervals for intraday analysis
-            result = await session.call_tool("get_stock_data", {"symbol": symbol, "period": "1d", "interval": "5m"})
-
-            # Extract text content
-            if result.content:
-                for content in result.content:
-                    if isinstance(content, TextContent):
-                        stock_data[symbol] = content.text
-                        break
+            result = await client.call_tool("get_stock_data", {"symbol": symbol, "period": "1d", "interval": "5m"})
+            if result:
+                if hasattr(result, 'data'):
+                    stock_data[symbol] = result.data
+                else:
+                    stock_data[symbol] = result
         except Exception as e:
             print(f"Warning: Could not fetch data for {symbol}: {e}")
             stock_data[symbol] = f"Error fetching data: {str(e)}"
-
     return stock_data
 
 
@@ -395,7 +308,6 @@ Be specific and use the numbers from the JSON. For example:
 "The bot bought at $509.73 at 09:37, which was $X from the day's low of $Y at TIME. This is QUALITY buy."
 
 Use actual data from the JSON to provide concrete, actionable feedback."""
-
     messages = [
         {"role": "system", "content": validation_expert_prompt},
         {"role": "user", "content": f"""Here is the JSON data comparing backtest trading decisions to actual market data. Please analyze it carefully:
@@ -411,25 +323,21 @@ Focus on:
 
 Provide a detailed analysis with specific numbers and actionable recommendations."""}
     ]
-
     payload = {
         "model": OLLAMA_MODEL,
         "messages": messages,
         "stream": False
     }
-
     try:
         async with httpx.AsyncClient(timeout=90.0) as client:
             print("Analyzing backtest decision quality with expert AI...")
             response = await client.post(OLLAMA_API_URL, json=payload)
             response.raise_for_status()
             data = response.json()
-
             if "message" in data and "content" in data["message"]:
                 return data["message"]["content"]
             else:
                 return "Error: Unexpected response format from validation expert AI"
-
     except httpx.ConnectError:
         return "Error: Cannot connect to Ollama. Make sure Ollama is running at http://localhost:11434"
     except Exception as e:
@@ -474,62 +382,51 @@ Focus on:
 - Drawdown management
 
 Be specific, data-driven, and actionable. Provide concrete suggestions for strategy optimization."""
-
     messages = [
         {"role": "system", "content": backtest_expert_prompt},
         {"role": "user", "content": f"Please analyze these backtest results and provide strategy evaluation:\n\n{backtest_content}"}
     ]
-
     payload = {
         "model": OLLAMA_MODEL,
         "messages": messages,
         "stream": False
     }
-
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             print("Analyzing backtest results with strategy expert AI...")
             response = await client.post(OLLAMA_API_URL, json=payload)
             response.raise_for_status()
             data = response.json()
-
             if "message" in data and "content" in data["message"]:
                 return data["message"]["content"]
             else:
                 return "Error: Unexpected response format from backtest expert AI"
-
     except httpx.ConnectError:
         return "Error: Cannot connect to Ollama. Make sure Ollama is running at http://localhost:11434"
     except Exception as e:
         return f"Error in backtest analysis: {str(e)}"
 
 
-async def analyze_with_trading_expert(session: ClientSession, log_content: str) -> str:
+async def analyze_with_trading_expert(client: Client, log_content: str) -> str:
     """
     Analyze trading log content with LLM as a trading expert, including current market data
 
     Args:
-        session: Active MCP client session
+        client: Active MCP client session
         log_content: Raw content from trading log file
 
     Returns:
         Trading analysis and recommendations
     """
-    # Extract stock symbols from log
     symbols = extract_stock_symbols(log_content)
-
-    # Fetch current stock data for those symbols
     stock_data = {}
     if symbols:
-        stock_data = await fetch_stock_data_for_symbols(session, symbols)
-
-    # Build enhanced context with current market data
+        stock_data = await fetch_stock_data_for_symbols(client, symbols)
     market_data_context = ""
     if stock_data:
         market_data_context = "\n\n=== CURRENT MARKET DATA ===\n"
         for symbol, data in stock_data.items():
             market_data_context += f"\n{symbol}:\n{data}\n"
-
     trading_expert_prompt = """You are an expert INTRADAY/DAY TRADING advisor analyzing a trading bot's log file with current market data.
 
 IMPORTANT: This is an INTRADAY TRADING strategy designed for SINGLE DAY trades. All positions should be entered and exited within the same trading day.
@@ -574,7 +471,6 @@ Risk management for INTRADAY:
 - Quick exits on losers
 
 Be specific, concise, and actionable. Focus on SAME-DAY opportunities only. Use the current market data to identify intraday setups."""
-
     user_content = f"""Please analyze this INTRADAY trading log with the current market data and provide SAME-DAY trading recommendations:
 
 === INTRADAY TRADING LOG ===
@@ -591,42 +487,37 @@ Remember:
 - Identify best time windows for entries
 
 What are the specific INTRADAY trade recommendations for TODAY?"""
-
     messages = [
         {"role": "system", "content": trading_expert_prompt},
         {"role": "user", "content": user_content}
     ]
-
     payload = {
         "model": OLLAMA_MODEL,
         "messages": messages,
         "stream": False
     }
-
     try:
         async with httpx.AsyncClient(timeout=90.0) as client:
             print("Analyzing with trading expert AI (this may take a moment)...")
             response = await client.post(OLLAMA_API_URL, json=payload)
             response.raise_for_status()
             data = response.json()
-
             if "message" in data and "content" in data["message"]:
                 return data["message"]["content"]
             else:
                 return "Error: Unexpected response format from trading expert AI"
-
     except httpx.ConnectError:
         return "Error: Cannot connect to Ollama. Make sure Ollama is running at http://localhost:11434"
     except Exception as e:
         return f"Error in trading analysis: {str(e)}"
 
 
-async def call_tool(session: ClientSession, tool_name: str, arguments: dict) -> Optional[str]:
+async def call_tool(client: Client, tool_name: str, arguments: dict) -> Optional[str]:
     """
     Call a tool on the MCP server
 
     Args:
-        session: Active MCP client session
+        client: Active MCP client session
         tool_name: Name of the tool to call
         arguments: Dictionary of arguments for the tool
 
@@ -635,52 +526,41 @@ async def call_tool(session: ClientSession, tool_name: str, arguments: dict) -> 
     """
     try:
         print(f"Calling tool '{tool_name}' with arguments: {arguments}")
+        result = await client.call_tool(tool_name, arguments)
+        
+        if hasattr(result, 'data'):
+            tool_result = result.data
+        else:
+            tool_result = result
 
-        # Call the tool
-        result = await session.call_tool(tool_name, arguments)
+        # If it's a dict or list, convert it to a JSON string for consistent handling.
+        if isinstance(tool_result, (dict, list)):
+            tool_result = json.dumps(tool_result, indent=2)
+        else:
+            tool_result = str(tool_result)
 
-        # Extract text content from response
-        tool_result = None
-        if result.content:
-            for content in result.content:
-                if isinstance(content, TextContent):
-                    tool_result = content.text
-                    break
-
-        if not tool_result:
-            tool_result = str(result.content) if result.content else "No response from tool"
-
-        # Special handling for analyze_trading_log tool
         if tool_name == "analyze_trading_log" and not tool_result.startswith("Error:"):
-            # Send the log content to LLM for expert analysis with current market data
-            analysis = await analyze_with_trading_expert(session, tool_result)
+            analysis = await analyze_with_trading_expert(client, tool_result)
             return analysis
-
-        # Special handling for analyze_backtest_log tool
         if tool_name == "analyze_backtest_log" and not tool_result.startswith("Error:"):
-            # Send the backtest content to LLM for strategy evaluation
             analysis = await analyze_backtest_results(tool_result)
             return analysis
-
-        # Special handling for validate_backtest_decisions tool
         if tool_name == "validate_backtest_decisions" and not tool_result.startswith("Error:"):
-            # Send the validation data to LLM for expert analysis
             analysis = await analyze_backtest_validation(tool_result)
             return analysis
 
         return tool_result
-
     except Exception as e:
         print(f"Error calling tool '{tool_name}': {e}")
         return f"Error: {str(e)}"
 
 
-async def process_query_with_llm(session: ClientSession, tools: list, query: str) -> Optional[str]:
+async def process_query_with_llm(client: Client, tools: list, query: str) -> Optional[str]:
     """
     Process a user query using LLM to determine which tool to call
 
     Args:
-        session: Active MCP client session
+        client: Active MCP client session
         tools: List of available tools
         query: User's natural language query
 
@@ -688,49 +568,20 @@ async def process_query_with_llm(session: ClientSession, tools: list, query: str
         Response text or None if processing failed
     """
     print("Asking LLM to analyze query...")
-
-    # Query the LLM
     llm_response = await query_llm(query, tools)
-
-    # Try to parse as a tool call
     tool_call = parse_tool_call(llm_response)
-
     if tool_call:
-        # LLM wants to call a tool
         tool_name = tool_call["tool"]
         arguments = tool_call["arguments"]
-
-        # Call the tool
-        result = await call_tool(session, tool_name, arguments)
+        result = await call_tool(client, tool_name, arguments)
         return result
     else:
-        # LLM responded with plain text (no tool needed)
         return llm_response
-
-
-async def interactive_mode(server_script_path: str):
-    """Main interactive CLI interface for the MCP client"""
-    print("=" * 60)
-    print("Python MCP Client - Interactive Mode with LLM")
-    print("=" * 60)
-
-    try:
-        await run_client(server_script_path)
-    except Exception as e:
-        print(f"Failed to connect: {e}")
-        import traceback
-        traceback.print_exc()
 
 
 def main():
     """Entry point for the client"""
-    # Determine the server script path
-    # Assumes server is in ../server/python_mcp_server.py relative to this file
-    current_file = Path(__file__).resolve()
-    server_script_path = str(current_file.parent.parent / "server" / "python_mcp_server.py")
-
-    # Run the interactive mode
-    asyncio.run(interactive_mode(server_script_path))
+    uvicorn.run(app, host="0.0.0.0", port=8001)
 
 
 if __name__ == "__main__":

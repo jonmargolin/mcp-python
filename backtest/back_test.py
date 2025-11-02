@@ -7,6 +7,8 @@ import yfinance as yf
 import pandas as pd
 import numpy as np
 import logging
+import requests
+import json
 from datetime import datetime
 from typing import Optional, Dict
 
@@ -96,6 +98,20 @@ class FinalTrader:
         
         return None
 
+    def call_mcp_tool(self, tool_name: str, arguments: dict) -> Optional[dict]:
+        """Calls a tool on the MCP HTTP server."""
+        try:
+            response = requests.post(
+                f"http://localhost:8000/tools/{tool_name}/call",
+                json=arguments,
+                timeout=10
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            logging.error(f"❌ Error calling MCP tool '{tool_name}': {e}")
+            return None
+
     def run_backtest(self, df: pd.DataFrame):
         logging.info("\n-- Running Backtest with Corrected Logic --")
         previous_price = None
@@ -103,6 +119,25 @@ class FinalTrader:
             current_price = float(row['Close'])
             self.price_history.append({'price': current_price})
             if len(self.price_history) > 200: self.price_history.pop(0)
+
+            # --- Example of calling an MCP tool ---
+            if timestamp.minute % 15 == 0: # Every 15 minutes
+                logging.info("Calling MCP tool 'get_server_info'...")
+                info = self.call_mcp_tool("get_server_info", {})
+                if info:
+                    # The response from the server is a JSON representation of a ToolResult object.
+                    # The actual return value of the tool is inside the 'content' list.
+                    content = info.get('content', [])
+                    if content:
+                        # The content is a list of dicts, e.g., [{'type': 'text', 'text': '...'}]
+                        # We'll extract the text from the first text content part.
+                        server_info_text = content[0].get('text', '{}')
+                        try:
+                            # The text itself is a JSON string representing the dictionary returned by the tool.
+                            server_info = json.loads(server_info_text)
+                            logging.info(f"MCP Server Info: {server_info}")
+                        except json.JSONDecodeError:
+                            logging.error(f"Could not parse server info: {server_info_text}")
 
             # --- Main logic is based on whether a trade is active ---
             if self.active_trade:
